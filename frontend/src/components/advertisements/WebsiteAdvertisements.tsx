@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { SyntheticEvent, useEffect, useState } from "react";
 import type { Advertisement } from "@/services/advertisementService";
 
 type Slot = "inline-top" | "inline-bottom" | "fixed";
@@ -54,6 +54,7 @@ function AdvertisementUnit({
 }) {
   const [visible, setVisible] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
+  const [naturalSize, setNaturalSize] = useState<{ width: number; height: number } | null>(null);
 
   const delaySeconds = Math.min(3600, Math.max(0, Number(advertisement.delaySeconds || 0)));
   const durationSeconds = Math.min(86400, Math.max(0, Number(advertisement.displayDurationSeconds || 0)));
@@ -83,25 +84,36 @@ function AdvertisementUnit({
   const configuredWidth = Math.min(1800, Math.max(80, Number(advertisement.width || 960)));
   const configuredHeight = Math.min(900, Math.max(48, Number(advertisement.height || 180)));
 
-  let frameWidth = configuredWidth;
-  let frameHeight = configuredHeight;
+  let maxWidth = configuredWidth;
+  let maxHeight = configuredHeight;
 
   if (mode === "left" || mode === "right") {
-    frameWidth = Math.min(configuredWidth, 220);
-    frameHeight = Math.min(configuredHeight, 320);
+    maxWidth = Math.min(configuredWidth, 220);
+    maxHeight = Math.min(configuredHeight, 320);
   } else if (mode === "fixed-bottom") {
-    frameHeight = Math.min(configuredHeight, 180);
+    maxWidth = Math.min(configuredWidth, 1600);
+    maxHeight = Math.min(configuredHeight, 180);
   } else if (mode === "popup") {
-    frameWidth = Math.min(configuredWidth, 420);
-    frameHeight = Math.min(configuredHeight, 240);
+    maxWidth = Math.min(configuredWidth, 420);
+    maxHeight = Math.min(configuredHeight, 240);
   } else {
-    frameWidth = Math.min(configuredWidth, 1600);
-    frameHeight = Math.min(configuredHeight, 480);
+    maxWidth = Math.min(configuredWidth, 1600);
+    maxHeight = Math.min(configuredHeight, 480);
   }
 
+  // Treat CMS dimensions as the maximum bounding box, not as a forced aspect
+  // ratio. This makes the full uploaded poster occupy the slot without
+  // stretching it or leaving artificial white letterboxing around it.
+  const scale = naturalSize
+    ? Math.min(maxWidth / naturalSize.width, maxHeight / naturalSize.height)
+    : 1;
+  const renderedWidth = naturalSize ? naturalSize.width * scale : maxWidth;
+  const renderedHeight = naturalSize ? naturalSize.height * scale : maxHeight;
+
   const frameStyle = {
-    width: frameWidth + "px",
-    height: frameHeight + "px",
+    width: renderedWidth + "px",
+    height: naturalSize ? renderedHeight + "px" : "auto",
+    maxWidth: "calc(100vw - 24px)",
   };
 
   const destination =
@@ -109,13 +121,26 @@ function AdvertisementUnit({
       ? advertisement.url.trim()
       : "";
 
+  const handleImageLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    const image = event.currentTarget;
+    if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+      setNaturalSize({ width: image.naturalWidth, height: image.naturalHeight });
+    }
+  };
+
   // eslint-disable-next-line @next/next/no-img-element
   const image = (
     <img
       src={advertisement.banner}
       alt={advertisement.title || "Advertisement"}
       draggable={false}
+      onLoad={handleImageLoad}
       onError={() => setImageFailed(true)}
+      style={
+        naturalSize
+          ? { width: "100%", height: "100%", objectFit: "fill" }
+          : { width: "100%", height: "auto", maxHeight: maxHeight + "px", objectFit: "contain" }
+      }
     />
   );
 

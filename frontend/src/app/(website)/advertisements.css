@@ -1,5 +1,5 @@
-/* Advertisement slots are intentionally non-modal. Inline ads take up normal
-   document space; fixed ads use reserved rails or a reserved bottom safe area. */
+/* Advertisement slots use intrinsic poster dimensions within the CMS size
+   bounds. They add no empty white panel or forced image aspect ratio. */
 .gnpc-website-shell {
   --gnpc-ad-left-space: 0px;
   --gnpc-ad-right-space: 0px;
@@ -30,27 +30,31 @@
 
 .gnpc-ad-frame {
   position: relative;
-  display: flex;
+  display: block;
+  flex: none;
   max-width: calc(100vw - 24px);
   overflow: hidden;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(15, 35, 55, .12);
-  border-radius: 10px;
-  background: #fff;
-  box-shadow: 0 8px 26px rgba(7, 26, 46, .08);
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .gnpc-ad-frame > a {
   display: block;
   width: 100%;
   height: 100%;
+  min-width: 0;
+  min-height: 0;
 }
 
 .gnpc-ad-frame img {
   display: block;
   width: 100%;
   height: 100%;
+  max-width: none;
+  margin: 0;
   object-fit: contain;
 }
 
@@ -118,8 +122,7 @@
     padding-right: 0;
   }
 
-  /* Side placements become small in-flow banners on phones/tablets rather
-     than squeezing the reading column or covering page controls. */
+  /* Side placements become compact in-flow banners on small screens. */
   .gnpc-ad-fixed--left,
   .gnpc-ad-fixed--right {
     position: relative;
@@ -136,7 +139,18 @@
   .gnpc-ad-fixed--left .gnpc-ad-frame,
   .gnpc-ad-fixed--right .gnpc-ad-frame {
     max-width: calc(100vw - 24px);
+    height: auto !important;
+  }
+
+  .gnpc-ad-fixed--left .gnpc-ad-frame img,
+  .gnpc-ad-fixed--right .gnpc-ad-frame img {
+    height: auto !important;
     max-height: 180px;
+  }
+
+  .gnpc-ad-fixed--left .gnpc-ad-frame > a,
+  .gnpc-ad-fixed--right .gnpc-ad-frame > a {
+    height: auto;
   }
 
   .gnpc-ad-fixed--bottom {
@@ -150,7 +164,16 @@
 
   .gnpc-ad-fixed--bottom .gnpc-ad-frame {
     width: min(100%, 620px) !important;
+    height: auto !important;
+  }
+
+  .gnpc-ad-fixed--bottom .gnpc-ad-frame img {
+    height: auto !important;
     max-height: 112px;
+  }
+
+  .gnpc-ad-fixed--bottom .gnpc-ad-frame > a {
+    height: auto;
   }
 
   .gnpc-ad-fixed--popup {
@@ -161,7 +184,16 @@
 
   .gnpc-ad-fixed--popup .gnpc-ad-frame {
     width: min(100%, 340px) !important;
+    height: auto !important;
+  }
+
+  .gnpc-ad-fixed--popup .gnpc-ad-frame img {
+    height: auto !important;
     max-height: 190px;
+  }
+
+  .gnpc-ad-fixed--popup .gnpc-ad-frame > a {
+    height: auto;
   }
 }
 
