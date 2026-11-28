@@ -1,0 +1,173 @@
+/* Advertisement slots are intentionally non-modal. Inline ads take up normal
+   document space; fixed ads use reserved rails or a reserved bottom safe area. */
+.gnpc-website-shell {
+  --gnpc-ad-left-space: 0px;
+  --gnpc-ad-right-space: 0px;
+  --gnpc-ad-bottom-space: 0px;
+  --gnpc-ad-popup-offset: 16px;
+  position: relative;
+  min-width: 0;
+}
+
+.gnpc-website-shell.gnpc-ad-reserve-left {
+  padding-left: var(--gnpc-ad-left-space);
+}
+
+.gnpc-website-shell.gnpc-ad-reserve-right {
+  padding-right: var(--gnpc-ad-right-space);
+}
+
+.gnpc-website-shell.gnpc-ad-reserve-bottom {
+  padding-bottom: var(--gnpc-ad-bottom-space);
+}
+
+.gnpc-ad-inline-slot {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  padding: 14px 16px;
+}
+
+.gnpc-ad-frame {
+  position: relative;
+  display: flex;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(15, 35, 55, .12);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(7, 26, 46, .08);
+}
+
+.gnpc-ad-frame > a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gnpc-ad-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.gnpc-ad-close {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .4);
+  border-radius: 999px;
+  background: rgba(7, 26, 46, .78);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .18);
+}
+
+.gnpc-ad-close:hover {
+  background: #071a2e;
+}
+
+.gnpc-ad-fixed {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.gnpc-ad-fixed .gnpc-ad-frame {
+  pointer-events: auto;
+}
+
+.gnpc-ad-fixed--left {
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+}
+
+.gnpc-ad-fixed--right {
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+
+.gnpc-ad-fixed--bottom {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.gnpc-ad-fixed--popup {
+  right: 16px;
+  bottom: var(--gnpc-ad-popup-offset);
+}
+
+@media (max-width: 1023px) {
+  .gnpc-website-shell.gnpc-ad-reserve-left,
+  .gnpc-website-shell.gnpc-ad-reserve-right {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  /* Side placements become small in-flow banners on phones/tablets rather
+     than squeezing the reading column or covering page controls. */
+  .gnpc-ad-fixed--left,
+  .gnpc-ad-fixed--right {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    width: fit-content;
+    max-width: calc(100vw - 24px);
+    margin: 12px auto;
+    transform: none;
+  }
+
+  .gnpc-ad-fixed--left .gnpc-ad-frame,
+  .gnpc-ad-fixed--right .gnpc-ad-frame {
+    max-width: calc(100vw - 24px);
+    max-height: 180px;
+  }
+
+  .gnpc-ad-fixed--bottom {
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: 8px;
+    display: flex;
+    justify-content: center;
+    transform: none;
+  }
+
+  .gnpc-ad-fixed--bottom .gnpc-ad-frame {
+    width: min(100%, 620px) !important;
+    max-height: 112px;
+  }
+
+  .gnpc-ad-fixed--popup {
+    right: 8px;
+    bottom: var(--gnpc-ad-popup-offset);
+    max-width: calc(100vw - 16px);
+  }
+
+  .gnpc-ad-fixed--popup .gnpc-ad-frame {
+    width: min(100%, 340px) !important;
+    max-height: 190px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gnpc-ad-frame,
+  .gnpc-ad-close {
+    transition: none !important;
+  }
+}

@@ -115,12 +115,13 @@ export const galleryUpload =
   createUploader("gallery");
 
 export const membersUpload =
-  createUploader(
-    "members"
-  );
+  createUploader("members");
 
 export const sponsorUpload =
   createUploader("sponsors");
+
+export const advertisementUpload =
+  createUploader("advertisements");
 
 export const websiteSettingsUpload =
   createUploader(
